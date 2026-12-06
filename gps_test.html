@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>TraceMap GPS Test</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+</head>
+<body>
+    <h2>TraceMap GPS Test</h2>
+
+    <button onclick="getLocation()">Get My Location</button>
+
+    <p id="result">Waiting for GPS...</p>
+
+    <script>
+        function getLocation() {
+            const result = document.getElementById("result");
+
+            if (!navigator.geolocation) {
+                result.textContent = "GPS is not supported.";
+                return;
+            }
+
+            result.textContent = "Requesting location...";
+
+            navigator.geolocation.watchPosition(
+                function(position) {
+                    result.textContent =
+                        "Latitude: " + position.coords.latitude +
+                        " | Longitude: " + position.coords.longitude;
+                        fetch("https://ominous-goggles-r7vp76vjqgq7254qv-8000.app.github.dev/location", {
+    method: "POST",
+    headers: {
+        "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+        latitude: position.coords.latitude,
+        longitude: position.coords.longitude
+    })
+});
+                },
+                function(error) {
+                    result.textContent =
+                        "Location error: " + error.message;
+                },
+                {enableHighAccuracy: true, timeout: 15000}
+            );
+        }
+    </script>
+</body>
+</html>
